@@ -1,0 +1,65 @@
+{
+  "records": 100,
+  "entities": 525,
+  "entity_counts": {
+    "CUSTOMER": 90,
+    "CONTRACTOR": 90,
+    "AMOUNT": 85,
+    "DEADLINE": 85,
+    "PAYMENT_TERMS": 85,
+    "ACCEPTANCE_TERMS": 90
+  },
+  "missing_counts": {
+    "CUSTOMER": 10,
+    "CONTRACTOR": 10,
+    "AMOUNT": 15,
+    "DEADLINE": 15,
+    "PAYMENT_TERMS": 15,
+    "ACCEPTANCE_TERMS": 10
+  },
+  "case_counts": {
+    "complete": 5,
+    "reversed_parties": 5,
+    "advance_and_total": 5,
+    "signing_and_deadline": 5,
+    "missing_customer": 5,
+    "missing_contractor": 5,
+    "missing_amount": 5,
+    "missing_deadline": 5,
+    "missing_payment_terms": 5,
+    "missing_acceptance_terms": 5,
+    "amount_in_words": 5,
+    "relative_deadline": 5,
+    "service_period": 5,
+    "payment_date_distractor": 5,
+    "acceptance_period_distractor": 5,
+    "amount_without_payment_terms": 5,
+    "advance_without_total": 5,
+    "contract_validity_distractor": 5,
+    "unquoted_parties": 5,
+    "no_target_entities": 5
+  },
+  "exact_duplicate_texts": 0,
+  "normalized_duplicate_texts": 0,
+  "text_length_chars": {
+    "min": 827,
+    "mean": 1148.22,
+    "median": 1145.5,
+    "max": 1422
+  },
+  "text_length_words": {
+    "min": 100,
+    "mean": 148.48,
+    "median": 149.0,
+    "max": 188
+  },
+  "jsonl_sha256": "7d9dc1ba2d723c0adc9210b8fbe542a7d63df9053aebca9a6ff4ca444f77ee61",
+  "csv_sha256": "0238b2a1d6504273946aad3ff0e314a93c0593cf9122d7300870b17fb5123e38",
+  "human_review": "pending",
+  "source_text_length_chars": {
+    "min": 118,
+    "mean": 437.03,
+    "median": 421.0,
+    "max": 922
+  }
+}
