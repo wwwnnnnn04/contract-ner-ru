@@ -1,7 +1,8 @@
 import unittest
 from collections import Counter
 
-from evaluate_pilot import FIELDS, evaluate, metrics
+from evaluate_pilot import evaluate, metrics
+from ner_data import FIELDS
 
 
 def record(text, label, value):
