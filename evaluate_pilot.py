@@ -27,7 +27,7 @@ def answer_columns(text, span):
     return text[start:end], start, end
 
 
-def evaluate(records):
+def evaluate(records, predict=extract_spans):
     counts = {field: Counter() for field in FIELDS}
     differences = []
     for record in records:
@@ -44,7 +44,7 @@ def evaluate(records):
                 raise ValueError(f"{record['id']}: неверные границы {field}")
             expected[field] = (start, end)
 
-        predicted = extract_spans(text)
+        predicted = predict(text)
         for field in FIELDS:
             gold, pred = expected.get(field), predicted[field]
             if gold == pred:

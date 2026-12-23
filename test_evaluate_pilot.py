@@ -1,7 +1,7 @@
 import unittest
 from collections import Counter
 
-from evaluate_pilot import evaluate, metrics
+from evaluate_pilot import FIELDS, evaluate, metrics
 
 
 def record(text, label, value):
@@ -23,7 +23,14 @@ class PilotEvaluationTest(unittest.TestCase):
     def test_partial_deadline_is_one_difference_and_two_metric_errors(self):
         term = "в течение 9 рабочих дней с даты получения материалов"
         row = record(f"Услуги оказаны {term}.", "DEADLINE", term)
-        counts, differences = evaluate([row])
+
+        def partial_prediction(text):
+            start = text.index("в течение")
+            result = dict.fromkeys(FIELDS)
+            result["deadline"] = (start, start + len("в течение 9 рабочих дней"))
+            return result
+
+        counts, differences = evaluate([row], predict=partial_prediction)
         self.assertEqual(counts["deadline"], Counter(FP=1, FN=1))
         self.assertEqual(len(differences), 1)
         self.assertEqual(differences[0][5], "в течение 9 рабочих дней")
