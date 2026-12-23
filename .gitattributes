@@ -1,0 +1,4 @@
+# Стабильные переводы строк сохраняют CSV-тексты и контрольные суммы между ОС.
+data/*.csv text eol=lf
+data/*.jsonl text eol=lf
+data/*.json text eol=lf
