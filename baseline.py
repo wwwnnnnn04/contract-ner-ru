@@ -3,7 +3,9 @@
 import json
 import re
 import sys
-from typing import Dict, Optional
+from typing import Dict, Optional, Tuple
+
+Span = Tuple[int, int]
 
 
 _ORGANIZATION = (
@@ -53,16 +55,16 @@ _SERVICE_DETAILS = (
 _DEADLINE_IN_ACTION = rf"\b{_SERVICE_ACTION}(?!\w){_SERVICE_DETAILS}\b(?P<value>{_MARKED_TERM})"
 
 
-def _first_value(text: str, *patterns: str) -> Optional[str]:
+def _first_span(text: str, *patterns: str) -> Optional[Span]:
     for pattern in patterns:
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
-            return match.group("value")
+            return match.span("value")
     return None
 
 
-def _find_party(text: str, role: str) -> Optional[str]:
-    return _first_value(
+def _find_party(text: str, role: str) -> Optional[Span]:
+    return _first_span(
         text,
         rf"\b{role}\s*(?:[:—–-]\s*)?(?P<value>{_ORGANIZATION})",
         rf'(?P<value>{_ORGANIZATION})\s*\(\s*[«"„“]?{role}[»"“”]?\s*\)',
@@ -71,19 +73,27 @@ def _find_party(text: str, role: str) -> Optional[str]:
     )
 
 
-def extract_entities(text: str) -> Dict[str, Optional[str]]:
-    """Возвращает точные подстроки или None для каждого из четырёх полей."""
+def extract_spans(text: str) -> Dict[str, Optional[Span]]:
+    """Границы [start, end) берём из совпадения, даже если подстрока повторяется."""
     parties = re.search(_ASSIGNMENT, text, re.IGNORECASE)
     customer = _find_party(text, "заказчик")
     contractor = _find_party(text, "исполнитель")
     if parties:
-        customer = customer or parties["customer"]
-        contractor = contractor or parties["contractor"]
+        customer = customer or parties.span("customer")
+        contractor = contractor or parties.span("contractor")
     return {
         "customer": customer,
         "contractor": contractor,
-        "amount": _first_value(text, _AMOUNT),
-        "deadline": _first_value(text, _DEADLINE_LABEL, _DEADLINE_IN_ACTION),
+        "amount": _first_span(text, _AMOUNT),
+        "deadline": _first_span(text, _DEADLINE_LABEL, _DEADLINE_IN_ACTION),
+    }
+
+
+def extract_entities(text: str) -> Dict[str, Optional[str]]:
+    """Возвращает точные подстроки или None для каждого из четырёх полей."""
+    return {
+        field: text[span[0]:span[1]] if span is not None else None
+        for field, span in extract_spans(text).items()
     }
 
 
