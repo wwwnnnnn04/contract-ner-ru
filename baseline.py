@@ -33,8 +33,8 @@ _AMOUNT = (
     r"(?:\s+за\s+все\s+услуги)?"
     r"\s*(?:(?:составляет|равна)\s+|[:—–-]\s*)?"
     rf"(?P<value>{_MONEY})"
-    r"(?!\s*(?:/\s*|(?:в|за)\s+)(?:час|день|сутки|месяц|год)\b)"
 )
+_RATE = r"\s*(?:/\s*|(?:в|за)\s+)(?:час|день|сутки|месяц|год)\b"
 
 _DATE = (
     r"(?:\d{1,2}\.\d{1,2}\.\d{4}|\d{1,2}\s+"
@@ -68,7 +68,7 @@ _SERVICE_ACTION = (
 )
 # Поиск срока останавливается на границе фразы или при переходе к оплате и подписанию.
 _SERVICE_DETAILS = (
-    r"(?:(?!\b(?:оплат\w*|при[её]мк\w*|аванс\w*|подпис\w*|плат[её]ж\w*|расч[её]т\w*)\b)"
+    r"(?:(?!\b(?:(?:пред)?опла[тч]\w*|при[её]мк\w*|аванс\w*|подпис\w*|плат[её]ж\w*|расч[её]т\w*)\b)"
     r"[^.!?;,\n])*?"
 )
 _DEADLINE_IN_ACTION = rf"\b{_SERVICE_ACTION}(?!\w){_SERVICE_DETAILS}\b(?P<value>{_MARKED_TERM})"
@@ -79,6 +79,17 @@ def _first_span(text: str, *patterns: str) -> Optional[Span]:
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
             return match.span("value")
+    return None
+
+
+def _find_amount(text: str) -> Optional[Span]:
+    # Проверяем тариф после захвата всей суммы, включая копейки.
+    for match in re.finditer(_AMOUNT, text, re.IGNORECASE):
+        if re.match(_RATE, text[match.end():], re.IGNORECASE):
+            continue
+        if re.search(r"\b(?:ежемесячная|почасовая|годовая)\s+$", text[:match.start()], re.IGNORECASE):
+            continue
+        return match.span("value")
     return None
 
 
@@ -105,7 +116,7 @@ def extract_spans(text: str) -> Dict[str, Optional[Span]]:
     return {
         "customer": customer,
         "contractor": contractor,
-        "amount": _first_span(text, _AMOUNT),
+        "amount": _find_amount(text),
         "deadline": _first_span(text, _DEADLINE_LABEL, _DEADLINE_IN_ACTION),
     }
 

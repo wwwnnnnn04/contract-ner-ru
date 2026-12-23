@@ -91,6 +91,18 @@ class ExtendedRulesTest(unittest.TestCase):
         text = "Стоимость услуг — 10 000 руб. в месяц. Цена договора за все услуги — 60 000 рублей."
         self.assertEqual(extract_entities(text)["amount"], "60 000 рублей")
 
+    def test_tariff_with_kopecks(self):
+        for text in ("Стоимость услуг — 10 000 руб. 15 коп. в месяц.",
+                     "Ежемесячная стоимость услуг — 8 000 рублей."):
+            with self.subTest(text=text):
+                self.assertIsNone(extract_entities(text)["amount"])
+
+    def test_prepayment_after_service_action(self):
+        for text in ("Исполнитель должен оказать услуги и получить предоплату до 5 июня.",
+                     "Услуги оказаны и оплачиваются до 15 мая."):
+            with self.subTest(text=text):
+                self.assertIsNone(extract_entities(text)["deadline"])
+
     def test_entire_period(self):
         period = "с 12.02.2027 по 16.03.2027 включительно"
         text = f"Оплата до 10 февраля. Период оказания услуг — {period}. Приёмка до 20 марта."
